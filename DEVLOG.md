@@ -3657,3 +3657,75 @@ with every derived table. Full reasoning lives in `../obus/TODO.md`
       obus's genuinely new columns: `n_haul`, `n_hour`, `n_measured`,
       `length_mm`, `length_cm`, `length_cm_mid`, `accuracy`, `w_haul`.)*
 
+---
+
+## 2026-12-14 -- the CSV download API, re-checked
+
+Re-tested `DATRASDownloadAPI.aspx` against the XML service while the archive
+was re-downloaded from scratch, and updated `archive_02b_download_csv.R`.
+
+- **#63 fixed in the export.** HH is 73 fields in header and rows alike (DWS 72
+  rows, NS-IBTS 37,171). `EDOM` is now `EDMO`, an institute code: 1,097 NS-IBTS
+  hauls, 2014-2025, seven codes, the rest -9. `ReasonHaulDisruption` is all -9.
+  `DateofCalculation` is in its own column (-9 on 11,232 NS-IBTS hauls, all
+  before 2000).
+- **#64 fixed in the export.** HL now uses `AphiaID` and `Species`, as CA does;
+  it used `ValidAphiaID` and `ScientificName_WoRMS`. CA still mixes
+  `CANoAtLngt` with `IndividualAge`. Both issues are still open on GitHub.
+- **`Survey` changed meaning.** It now carries the ICES vocabulary code the
+  field description defines (`inst/DATRAS-ices.yaml`, example `G1022`): one per
+  survey and quarter (NS-IBTS G1022 Q1, G2603 Q2, G2829 Q3, G0339 Q4), -9 where
+  none is assigned (DWS). The DATRAS name moved to a new column,
+  `DATRASSurvey`. The XML service still puts the name in `Survey`. The script
+  maps `DATRASSurvey` to `Survey`, drops the CSV's own `Survey`, and asserts
+  every file holds the survey it asked for.
+- **It lags the XML service.** NS-IBTS 2026 (702 hauls in today's XML) and
+  NIGFS 2025 Q1 and Q4 (80 hauls) return no rows from the CSV, even asked for
+  by year. The script now stops on any survey-quarter the XML archive has and
+  the CSV lacks.
+- **Still missing:** LT (a 3-byte file), CODS-Q4 (header only), metadata.
+  `getDatrasFieldList()` has no entry for `AphiaID`, `Species` or
+  `DATRASSurvey`.
+- **Where both have data they agree exactly.** DWS HH and HL built through the
+  CSV route match the October XML partitions in column names, order, types and
+  every row. The script also stopped at the first survey without CA (DWS has
+  none in either route); an empty answer is now an error only where the XML
+  archive has rows.
+- **Speed:** NS-IBTS HH in 10 s, NIGFS CA in 11 s, one BITS HL quarter in
+  0.5 s. The XML route ran at about 2.9 MB/s today, against 0.7 MB/s in
+  October, with identical payloads.
+
+---
+
+## 2026-12-14 -- the archive rebuilt from a full download, published as `raw-v2026.12`
+
+The old host stopped serving, so the archive was re-downloaded from scratch
+through the XML service (the October XML, partitions and staged files are kept
+under `.datras/*-2026-10-04`) and published as the `raw-v2026.12` release of
+`einarhjorleifsson/mimisbrunnur`, with `datras-data-dict.html` rendered against
+it. `OP_WEB` points there.
+
+- **Download.** 981 survey-quarters per table. One CA cell (SP-NORTH 2020 Q4)
+  failed on a dropped connection and came through on the retry; everything else
+  was fetched or empty at ICES. Parse: 3,088 partitions, no errors or recorded
+  issues.
+- **NS-IBTS 2027 Q1 is not in the archive, by accident of `OPUS_YEARS`
+  (1965:2026).** ICES lists it and serves 57 Dutch (64T2) hauls for it. They are
+  the 57 NL NS-IBTS 2024 Q1 hauls resubmitted under Year 2027: the same haul
+  numbers, shoot positions, months and days, with depth changed on 3 hauls and
+  temperatures on about 20, and `DateofCalculation` 20261202 against 20260625.
+  ICES's CPUEL carries both copies. Whether the archive should hold a cell
+  whose year is wrong is a decision not yet taken; today it is out by range,
+  not by rule.
+- **Rows, October -> now.** HH 150,480 -> 151,426; HL 14,458,213 ->
+  14,549,399; CA 5,978,396 -> 6,022,638; LT 79,552 -> 79,594.
+- **Provenance.** opus 0.3.0 at 56b1cd0 (the installed package is that commit),
+  data-dict 0.0.3 rebuilt from the current checkout, dictionary sha256
+  `fa7ca42e...`, nanoparquet 0.5.1.
+- **`op_validate_meta()`**: valid on all four tables, as in October.
+- **`op_validate_data()`**: the same failures as October on HH, HL and LT, with
+  near-identical failing-row counts; CA adds one, D04 on `IndividualSex`.
+  3,018 rows carry `N`, all PT-IBTS 2025 Q4. `N` is a current TS_Sex code ("Not
+  included when calculating data"), so this is the "genuinely new code" case the
+  field's `details` anticipates; the YAML's observed-code list (B, F, M, U) does
+  not include it yet.

@@ -131,11 +131,14 @@ anything with ICES.
       YAML, for consumers working outside the archive (`op_known_issues()` reads
       only the per-table slice in a footer).
 
-- [ ] **Watch the two filed icesDatras issues**,
+- [ ] **The CSV download route stays paused** while it serves no LT and lags
+      the XML service (the latest survey-quarters are missing).
+      `data-raw/archive/archive_02b_download_csv.R` is updated to the late-2026
+      export and matches the XML archive exactly where both have data. ICES has
+      fixed what
       [#63](https://github.com/ices-tools-prod/icesDatras/issues/63) and
-      [#64](https://github.com/ices-tools-prod/icesDatras/issues/64). The CSV
-      download route stays paused until both close and LT is served
-      (`data-raw/archive/archive_02b_download_csv.R` is ready).
+      [#64](https://github.com/ices-tools-prod/icesDatras/issues/64) report,
+      but both are still open; close them or say so on them.
 
 ---
 

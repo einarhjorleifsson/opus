@@ -1,8 +1,11 @@
 # opus — ICES DATRAS data dictionary and known-issues registry
 
 **Status:** active. Version 0.3.0. The published archive was last rebuilt on
-2026-10-04. Open work is in `TODO.md`; dated history, measurements and how
-things were found are in `DEVLOG.md`; earlier versions of this file are in git.
+2026-12-14, from a full download, and is the `raw-v2026.12` release of
+`einarhjorleifsson/mimisbrunnur` (`OP_WEB`); each refresh is a new release,
+never an overwrite. Open work is in `TODO.md`; dated history, measurements and
+how things were found are in `DEVLOG.md`; earlier versions of this file are in
+git.
 
 ------------------------------------------------------------------------
 

@@ -1,5 +1,9 @@
 #' Interim workaround for ices-tools-prod/icesDatras#63
 #'
+#' By 2026-12-14 ICES serves a well-formed HH export (73-field header and
+#' rows), which this passes straight through. It still refuses the old ragged
+#' shape, or any other mismatch, so a regression stops the build.
+#'
 #' The HH CSV served by DATRASDownloadAPI.aspx has a 72-field header and
 #' 70-field data rows. `fread(fill = TRUE)` pads at the END, so the trailing
 #' value (DateofCalculation) is bound to the 70th header name (EDOM), and

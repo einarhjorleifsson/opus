@@ -12,15 +12,16 @@
 NULL
 
 OP_TABLES <- c("HH", "HL", "CA", "LT")
-OP_WEB    <- "https://heima.hafro.is/~einarhj/datras/raw"
+OP_WEB    <- "https://github.com/einarhjorleifsson/mimisbrunnur/releases/download/raw-v2026.12"
 OP_LOCAL  <- ".datras/to_https/raw"
 
 #' Resolve the archive root
 #'
-#' An opus archive is a directory named `raw` holding the four exchange tables:
-#' either the local staging directory or its published twin on the web. The
-#' narrowness is deliberate -- it is what lets every accessor below assume the
-#' `datras:` keys are present.
+#' An opus archive is a directory named `raw` holding the four exchange tables,
+#' or a `raw-v<version>` release of them in the mimisbrunnur repository: either
+#' the local staging directory or its published twin on the web. The narrowness
+#' is deliberate -- it is what lets every accessor below assume the `datras:`
+#' keys are present.
 #'
 #' @param path Archive root. Defaults to `getOption("opus.archive")`, then the
 #'   local staging directory if it exists, then the published archive.
@@ -29,16 +30,18 @@ OP_LOCAL  <- ".datras/to_https/raw"
 #' @examples
 #' \dontrun{
 #' op_archive()
-#' op_archive("https://heima.hafro.is/~einarhj/datras/raw")
+#' op_archive(paste0("https://github.com/einarhjorleifsson/mimisbrunnur/",
+#'                   "releases/download/raw-v2026.12"))
 #' }
 op_archive <- function(path = getOption("opus.archive", NULL)) {
   if (is.null(path)) {
     path <- if (dir.exists(OP_LOCAL)) OP_LOCAL else OP_WEB
   }
   path <- sub("/+$", "", path.expand(path))
-  if (basename(path) != "raw") {
-    stop("An opus archive is a directory named `raw` (the four exchange tables ",
-         "as staged by archive_06_consolidate.R). Got: ", path, call. = FALSE)
+  if (!grepl("^raw(-v[0-9][0-9.]*)?$", basename(path))) {
+    stop("An opus archive is a directory named `raw`, or a `raw-v<version>` ",
+         "release of it (the four exchange tables as staged by ",
+         "archive_06_consolidate.R). Got: ", path, call. = FALSE)
   }
   path
 }

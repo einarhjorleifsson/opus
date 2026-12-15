@@ -2,8 +2,8 @@
 title: "Reading the published archive"
 ---
 
-opus publishes the four Tier-1 exchange tables as parquet at
-[`heima.hafro.is/~einarhj/datras/raw`](https://heima.hafro.is/~einarhj/datras/raw),
+opus publishes the four Tier-1 exchange tables as parquet in the `raw-v<version>`
+releases of [mimisbrunnur](https://github.com/einarhjorleifsson/mimisbrunnur/releases),
 converted from ICES's ASMX XML service. The files are not the interesting part
 — **each one carries its own dictionary in its footer**, so a file that has been
 copied, renamed or emailed still knows what its columns mean, what the legacy
@@ -29,7 +29,8 @@ The shapes are stable; the counts move whenever the archive is rebuilt.
 
 ```r
 library(opus)
-options(opus.archive = "https://heima.hafro.is/~einarhj/datras/raw")
+options(opus.archive = paste0("https://github.com/einarhjorleifsson/mimisbrunnur/",
+                              "releases/download/raw-v2026.12"))
 ```
 
 That is the whole setup. Every accessor also takes `path =` if you would rather

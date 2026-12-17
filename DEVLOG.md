@@ -3729,3 +3729,24 @@ it. `OP_WEB` points there.
   included when calculating data"), so this is the "genuinely new code" case the
   field's `details` anticipates; the YAML's observed-code list (B, F, M, U) does
   not include it yet.
+
+## 2026-12-17 -- `DateofCalculation` is one value per dataset
+
+Measured on the `raw-v2026.12` archive, read through obus's `dr_con_raw()`
+(the published files, not obus internals), while checking whether a recent
+`DateofCalculation` marks the NS-IBTS catch weights the IBTSWG asked to have
+corrected. Grouped by Survey × Year × Quarter × Country × Platform × Gear:
+
+| table | datasets | more than one date | a date on some rows, none on others | no date |
+|---|---:|---:|---:|---:|
+| HH | 2,591 | 0 | 0 | 256 |
+| HL | 2,588 | 0 | 0 | 256 |
+| CA | 2,352 | 0 | 0 | 235 |
+
+HH's 256 dateless datasets hold the 11,574 null hauls that the field's
+`details` already describe. Added to the extent of
+`dateofcalculation_cross_product_inconsistency` (Issue 13): it supports the
+entry's reading of the field as a reprocessing stamp, here one per dataset.
+The downstream consequence, that datasets whose catch weights are still a
+hundredfold too low carry dates as late as 2025, is a QC finding and is
+recorded in obus's and the book's data-issues B6, not here.

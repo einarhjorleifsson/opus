@@ -719,3 +719,27 @@ This isn't something opus can adopt unilaterally -- it would require a
 real change to ICES's own submission format, not a documentation or
 vocabulary fix, so it is offered here as an idea for ICES's own future
 consideration rather than a request for immediate action.
+
+### A field for why a haul departs from its planned duration or distance
+
+HH records how long a haul lasted (`HaulDuration`) and how far it went
+(`Distance`), but not why a haul is shorter or longer than its station
+planned. The IBTS working group says so directly: the reasons for
+shortening a specific trawl "are not recorded yet in the database"
+(ICES, 2025, *International Bottom Trawl Survey Working Group (IBTSWG;
+outputs from 2024 meeting)*, ICES Scientific Reports 7:33, Annex 4,
+section A4.3.1, <https://doi.org/10.17895/ices.pub.28562888>). The same
+report drafts a first list of reasons (section 5.2.2): hauled early for
+fading light, dense pelagic schools that risk an oversized catch,
+obstructions such as pipelines or wind farms, unstable net-geometry
+readings, rough ground, heavy benthic bycatch, worsening weather, or an
+emergency on board; hauled late for operational delays on the bridge or a
+winch failure.
+
+Without such a field, a short haul in the archive cannot be told from a
+data-entry error without the national cruise report, and any range check
+on `HaulDuration` or `Distance` reports deliberate, documented decisions
+alongside real errors. A coded reason on HH, taken from a vocabulary built
+on that list, would let a consumer keep the one and investigate the
+other. Like the identifier above, this is a change to the submission
+format, offered for ICES's consideration.

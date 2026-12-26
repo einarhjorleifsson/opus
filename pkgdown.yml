@@ -1,0 +1,17 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/approach: approach.html
+  articles/archive: archive.html
+  articles/dictionary-ca: dictionary-ca.html
+  articles/dictionary-hh: dictionary-hh.html
+  articles/dictionary-hl: dictionary-hl.html
+  articles/dictionary-lt: dictionary-lt.html
+  articles/dictionary: dictionary.html
+  articles/issues: issues.html
+  articles/vocabulary: vocabulary.html
+last_built: 2026-12-26T22:57Z
+urls:
+  reference: https://einarhjorleifsson.github.io/opus/reference
+  article: https://einarhjorleifsson.github.io/opus/articles

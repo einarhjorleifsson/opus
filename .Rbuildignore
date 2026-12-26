@@ -26,3 +26,7 @@
 ^logs$
 ^scripts$
 ^PLAN-.*$
+^\.github$
+^vignettes/articles$
+^vignettes/\.quarto$
+^vignettes/_quarto\.yaml$

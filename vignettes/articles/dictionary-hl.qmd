@@ -1,0 +1,51 @@
+---
+title: "HL: length frequencies"
+subtitle: "What was caught in each haul, by species and length class."
+---
+
+```{r, include = FALSE}
+library(opus)
+source("_dictionary.R")
+```
+
+Each HL record is one length class of one species in one haul, split further
+where the catch was sorted by sex, category or development stage. A species
+that was counted but not measured has a record without a length.
+
+Three things about HL are easy to get wrong from the field names alone:
+
+- [`LengthClass`](#lengthclass) is the lower edge of a length class, in
+  millimetres or centimetres depending on [`LengthCode`](#lengthcode).
+- [`NumberAtLength`](#numberatlength) is the number measured, and is raised
+  to the catch by [`SubsamplingFactor`](#subsamplingfactor).
+- [`TotalNumber`](#totalnumber) and
+  [`SpeciesCategoryWeight`](#speciescategoryweight) are repeated on every
+  record they apply to, so they cannot be summed over records.
+
+The obus article
+[How the catch tables are built](https://einarhjorleifsson.github.io/obus/articles/building-the-tables.html)
+shows how these fields combine into numbers and weight per haul, and
+publishes the result.
+
+## Named calculations
+
+The dictionary carries these calculations with the table. `op_define()`
+applies one by name.
+
+```{r, echo = FALSE, results = "asis"}
+write_definitions("HL")
+```
+
+[The data dictionary](dictionary.html) explains how to read an entry.
+
+## All fields
+
+```{r, echo = FALSE, results = "asis"}
+write_overview("HL")
+```
+
+## Field by field
+
+```{r, echo = FALSE, results = "asis"}
+write_fields("HL")
+```

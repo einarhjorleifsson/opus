@@ -1,0 +1,40 @@
+---
+title: "CA: age and biology"
+subtitle: "Individual fish: length, weight, age, sex and maturity."
+---
+
+```{r, include = FALSE}
+library(opus)
+source("_dictionary.R")
+```
+
+CA holds the fish taken for biological sampling: a sub-sample chosen for
+ageing, not the catch. [`NumberAtLength`](#numberatlength) is there because a
+record can stand for more than one fish.
+
+Some CA records have no `HaulNumber`. They belong to an area rather than a
+haul. They are real observations, and joining CA to HH drops them without a
+message.
+
+## Named calculations
+
+The dictionary carries this filter with the table. `op_define()` applies it
+by name.
+
+```{r, echo = FALSE, results = "asis"}
+write_definitions("CA")
+```
+
+[The data dictionary](dictionary.html) explains how to read an entry.
+
+## All fields
+
+```{r, echo = FALSE, results = "asis"}
+write_overview("CA")
+```
+
+## Field by field
+
+```{r, echo = FALSE, results = "asis"}
+write_fields("CA")
+```

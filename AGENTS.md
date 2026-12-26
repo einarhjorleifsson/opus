@@ -172,7 +172,7 @@ opus consolidates metadata from four ICES sources:
    `https://datras.ices.dk/WebServices/DATRASWebService.asmx/getDatrasFieldList`.
    Old-to-new name mappings, descriptions and a `DataFormat` per record type and
    field. Secondary, and unreliable in specific, documented ways (filed with ICES;
-   `articles/issues.qmd`). Its `DataFormat` diverges from the WSDL (for example
+   `vignettes/articles/issues.qmd`). Its `DataFormat` diverges from the WSDL (for example
    `Year` is `char`, `Distance` is `float`), so opus sources types from the WSDL.
    It also documents fields the WSDL does not serve, and some of its descriptions
    are misplaced (the FA record's are shifted by one row). Its XML namespace is
@@ -205,8 +205,8 @@ checks every claim against at least two independent live sources.
 ## Implementation
 
 The exported surface is `NAMESPACE` (roxygen2-generated; never hand-edit it) and
-the rendered index `articles/reference.qmd`, generated from `man/*.Rd` by
-`data-raw/audit/build_reference.R`, which fails if an export belongs to no group.
+the reference index in `_pkgdown.yml`; pkgdown fails if an export belongs to no
+group.
 
 - **Reading the published archive** (`R/archive.R`) — every function here reads a
   parquet footer, so against the hosted archive each costs one range request,
@@ -309,12 +309,23 @@ data-dict document and stays plain YAML.
 `inst/DATRAS-vocab-correction.csv`), `build_vocab_field_audit.R` (the same check
 over every Tier 1 field), `build_icesvocab_snapshot.R` and
 `build_field_description_snapshot.R` (cached, hash-stamped snapshots under
-`.datras/ices-schemas/`), `build_reference.R`, `build_field_gap_audit.R`
+`.datras/ices-schemas/`), `build_field_gap_audit.R`
 (sentinel usage, icesVocab coverage and the spreadsheet's `Mandatory`/`DataType`
 cross-referenced against opus's specification for every field at once — re-run
 whenever the spreadsheet gets a new dated version), `validate_against_datadict.R`,
-`validate_issue_registry_sync.R` (keeps the registry and `articles/issues.qmd`
-consistent), `validate_vocab_annotations_sync.R`.
+`validate_issue_registry_sync.R` (keeps the registry and
+`vignettes/articles/issues.qmd` consistent), `validate_vocab_annotations_sync.R`.
+
+**The site** is pkgdown, built as obus's is: `.github/workflows/pkgdown.yaml`
+builds it on a push to `main` and serves it from the `gh-pages` branch; `docs/`
+is a local build and is not tracked. `README.Rmd` is the home page. The articles
+are Quarto documents in `vignettes/articles/`.
+- `dictionary*.qmd` and `vocabulary.qmd` are generated from the installed YAML
+  by `vignettes/articles/_dictionary.R`. Nothing about a field is written in the
+  articles themselves; a correction goes through the specification pipeline.
+- `archive.qmd` runs against the published release. The others need no network.
+- opus's articles cover names, types, codes and the raw files. What the fields
+  add up to (raising, `DataType`, haul totals) is obus's, and is linked to.
 
 ------------------------------------------------------------------------
 

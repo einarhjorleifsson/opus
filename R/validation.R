@@ -836,6 +836,8 @@ op_export_data <- function(dict_path = "inst/DATRAS-imbus.yaml",
 #'   the diagram draws still show in the index -- each column keeps its
 #'   join markers and each table its related-table chips -- so only the
 #'   picture goes.
+#'   `--no-diagram` is not in data-dict's own releases (0.0.3): with a
+#'   binary that lacks it, `FALSE` fails and the default works.
 #' @param cli_bin Path to the data-dict CLI binary. Defaults to the first
 #'   of \code{$OPUS_DATA_DICT}, \code{data-dict} on \code{$PATH}, or a local
 #'   release build; an explicit value is never overridden.

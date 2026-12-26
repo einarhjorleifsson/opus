@@ -1,0 +1,27 @@
+---
+title: "LT: litter"
+subtitle: "Marine litter found in the trawl."
+---
+
+```{r, include = FALSE}
+library(opus)
+source("_dictionary.R")
+```
+
+Each LT record is one type of litter in one haul. The litter itself is in a
+handful of fields, among them [`PARAM`](#param), [`LTREF`](#ltref) and
+[`LTSRC`](#ltsrc). Most of the others repeat the haul's own HH record.
+
+[The data dictionary](dictionary.html) explains how to read an entry.
+
+## All fields
+
+```{r, echo = FALSE, results = "asis"}
+write_overview("LT")
+```
+
+## Field by field
+
+```{r, echo = FALSE, results = "asis"}
+write_fields("LT")
+```

@@ -1,0 +1,74 @@
+# Bootstrap 5 is a hard requirement for Quarto articles.
+url: https://einarhjorleifsson.github.io/opus/
+
+template:
+  bootstrap: 5
+
+# pkgdown stops the build if an exported function is missing from this index,
+# so adding an export forces a decision about where it belongs.
+reference:
+  - title: Using the dictionary and the archive
+  - subtitle: The specification
+    desc: >
+      The dictionary as data. Reach the YAML through these rather than parsing
+      it, so the shape of the specification is known in one place.
+    contents: [op_field_spec, op_field_name_map, op_legacy_field_name, op_translate_dict_names, op_write_dict_yaml]
+  - subtitle: Reading the published archive
+    desc: >
+      Four parquet files that describe themselves. Metadata calls read a file's
+      footer, not the file.
+    contents: [opus-archive, op_archive, op_con, op_catalog, op_define, op_rename]
+  - subtitle: The metadata each file carries
+    desc: >
+      The dictionary, the legacy names, the code labels, the `-9` policy, the
+      coverage and the known issues, all read from the same file as the data.
+    contents: [op_keys, op_dict, op_crosswalk, op_enums, op_definitions, op_relationships, op_coverage, op_surveys, op_sentinel_meta, op_provenance, op_known_issues]
+  - subtitle: Sentinels
+    desc: >
+      In most fields `-9` means "not recorded"; in a few it is a documented
+      answer. These read the policy and measure it against real data.
+    contents: [op_sentinels, op_sentinel_policy, op_sentinel_audit]
+  - subtitle: Validation
+    desc: >
+      Is the dictionary well formed, and does it still describe the data?
+    contents: [op_validate_spec, op_validate_meta, op_validate_data, op_validate_full, op_validation_problems, op_flag_violations, op_render_report]
+
+  - title: Building and auditing them
+  - subtitle: Converting DATRAS XML to parquet
+    desc: >
+      The four steps of the conversion, in the order they must run: physical
+      types, names, sentinels, then the types the XML cannot express.
+    contents: [op_cast_wsdl_types, op_rename_to_new, op_strip_sentinels, op_cast_to_spec, op_wsdl_type_overrides]
+  - subtitle: Field names
+    desc: >
+      What ICES says about renamed fields, and what survives checking against
+      what the service returns.
+    contents: [op_datras_field_metadata, op_datras_field_list, op_datras_rename_crosswalk]
+  - subtitle: The DATRAS web service
+    contents: [op_datras_operations, op_datras_operation_types]
+  - subtitle: ICES vocabularies
+    desc: >
+      Code lists from icesVocab, whose keys follow each field's legacy name.
+    contents: [op_vocab_resolve_datras_key, op_vocab_resolve_key, op_vocab_resolve_guid, op_vocab_get_types, op_vocab_get_codes, op_vocab_first_usable]
+  - subtitle: Parquet and export
+    contents: [op_inspect_parquet, op_describe_parquet, op_draft_from_parquet, op_export_spec, op_export_data, op_render_spec]
+
+articles:
+  - title: The data dictionary
+    navbar: The data dictionary
+    contents:
+      - articles/dictionary
+      - articles/dictionary-hh
+      - articles/dictionary-hl
+      - articles/dictionary-ca
+      - articles/dictionary-lt
+      - articles/vocabulary
+  - title: The archive
+    navbar: The archive
+    contents:
+      - articles/archive
+  - title: Background
+    navbar: Background
+    contents:
+      - articles/approach
+      - articles/issues

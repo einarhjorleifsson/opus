@@ -4,12 +4,11 @@
 .RData
 .Ruserdata
 
-# Generated website content -- except the built site itself (docs/,
-# committed so GitHub Pages can serve it directly from main) and the
-# dated data-dict snapshots under articles/
+# Locally built pkgdown site (the published one is on gh-pages)
+docs/
+
+# Rendered pages
 *.html
-!docs/**/*.html
-!articles/*.html
 
 # Parquet files — test/seed data (tracked via Git LFS)
 # Tracked with git lfs track "*.parquet"

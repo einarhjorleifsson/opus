@@ -3750,3 +3750,36 @@ entry's reading of the field as a reprocessing stamp, here one per dataset.
 The downstream consequence, that datasets whose catch weights are still a
 hundredfold too low carry dates as late as 2025, is a QC finding and is
 recorded in obus's and the book's data-issues B6, not here.
+
+## 2026-12-26 -- the site moves to pkgdown, and the dictionary becomes its centre
+
+Reverses the 2026-08-20 decision. The committed Quarto site was never served
+(GitHub Pages was not enabled), and opus now has readers who come from obus and
+its site. The site is built the way obus's is, by an Action, to `gh-pages`.
+
+- **Dictionary.** The article embedded a data-dict render dated 2026-08-29. It
+  is replaced by an overview, a page per table and a page of codes, generated
+  from the shipped YAML by `vignettes/articles/_dictionary.R`. The data-dict
+  render remains in each raw release as `datras-data-dict.html`.
+- **Archive.** Outputs were pasted from the August build; the article now runs
+  against the published release.
+- **Approach.** Shortened. It said the dictionaries were kept by hand, which
+  contradicted the generator-first rule.
+- **Dropped:** `technical-notes.qmd` (superseded, and its advice that `-9` is
+  literal in the archive no longer holds; what still holds is in the approach
+  and vocabulary articles), `reference.qmd` with `build_reference.R` (pkgdown
+  does both jobs, with the same grouping), and the two dictionary snapshots.
+- **Seen while checking the pages against `raw-v2026.12`:** `HH.PelagicSamplingType`
+  is null on every row, while the dictionary lists four codes for it.
+
+## 2026-12-26 (continued) -- data-dict pull check: nothing to adapt
+
+data-dict pulled from 2c3a081 to e3e3eb0: two commits, Python wheel permissions
+and an `AGENTS.md` for its R package. The CLI and the format (0.1.0) are
+unchanged, and `cargo build` confirms the binary of 2026-12-14 is current.
+
+All of opus's wrappers were run against it on the `raw-v2026.12` files:
+`op_validate_meta()` is valid on all four tables, and `op_validate_data()` gives
+the failures recorded on 2026-12-14. `op_render_spec(diagram = FALSE)` depends on
+a `--no-diagram` flag that exists only as uncommitted edits in the local
+data-dict checkout; its documentation now says so.

@@ -1,0 +1,171 @@
+---
+title: "Reading the published archive"
+subtitle: "The DATRAS exchange tables as parquet files that carry their own dictionary."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE)
+options(width = 100)
+```
+
+opus publishes HH, HL, CA and LT as parquet files, converted from ICES's web
+service. They hold what was submitted to ICES, record for record, with the
+current field names, proper types, and `-9` turned into a missing value
+[where it means that](vocabulary.html#minus-nine).
+
+Each file also carries its own dictionary. A file that has been copied or
+renamed still knows what its columns mean, what they used to be called, and
+which known issues affect it.
+
+If you want catch per haul, lengths over time or maps, start with
+[obus](https://einarhjorleifsson.github.io/obus/) instead. It reads the same
+files and builds those tables. This article is for using the raw records.
+
+The code below ran against the published files when this page was built.
+
+## Open a table
+
+```{r}
+library(opus)
+library(dplyr)
+
+op_con("HH")
+```
+
+With no local copy in the working directory, `op_con()` opens the current
+release on
+[GitHub](https://github.com/einarhjorleifsson/mimisbrunnur/releases). The
+`path` argument, or the `opus.archive` option, points it somewhere else.
+
+The table is lazy: `{dplyr}` verbs run in a database, and `collect()` brings
+the result into R. Only the parts of the file that are needed are fetched.
+
+```{r}
+op_con("HH") |>
+  filter(Survey == "NS-IBTS", Year >= 2020, Quarter == 1) |>
+  count(Year, HaulValidity) |>
+  arrange(Year, HaulValidity) |>
+  collect()
+```
+
+`op_surveys()` lists the surveys, and `op_coverage()` the years and quarters
+of each table:
+
+```{r}
+op_surveys()
+head(op_coverage("CA"))
+```
+
+## Look up a field
+
+`op_dict()` gives one row per column. These calls read only the end of the
+file, where the dictionary is, so they are quick even for HL.
+
+```{r}
+op_dict("HL") |>
+  select(name, legacy_name, type, units, r_type) |>
+  head(12)
+```
+
+`type` is what the field means, and `r_type` is what you get in R. The two can
+differ: a quantity may be stored as a whole number. To convert a column, go by
+`r_type`.
+
+The description is in the same table:
+
+```{r}
+d <- op_dict("HL")
+strwrap(d$description[d$name == "LengthClass"], 90)
+```
+
+[The data dictionary](dictionary.html) has the same entries as web pages.
+
+## Look up a code
+
+```{r}
+op_enums("HH", "HaulValidity")
+```
+
+`op_enums("HH")` returns every code in the table. It is an ordinary data
+frame, so it can be joined to put labels on the data:
+
+```{r}
+gears <- op_enums("HH", "Gear")
+
+op_con("HH") |>
+  filter(Survey == "BITS") |>
+  count(Gear, name = "hauls") |>
+  collect() |>
+  left_join(select(gears, Gear = code, label), by = "Gear") |>
+  arrange(desc(hauls)) |>
+  head(5)
+```
+
+## Use the legacy names
+
+```{r}
+op_con("HH") |>
+  filter(Survey == "DWS", Year == 2009) |>
+  select(Survey, Year, StationName, HaulNumber, HaulValidity) |>
+  head(3) |>
+  collect() |>
+  op_rename("HH", to = "legacy")
+```
+
+`op_crosswalk()` returns the pairs of names.
+
+## Known issues and named calculations
+
+`op_known_issues()` lists the documented problems that affect a table:
+
+```{r}
+op_known_issues("CA") |> select(id, field)
+```
+
+Some rules travel with the data by name. In CA, `linkable_to_hh` picks the
+records that can be joined to a haul:
+
+```{r}
+op_con("CA") |>
+  filter(Survey == "NS-IBTS", Year == 2022, Quarter == 1) |>
+  op_define("CA", "linkable_to_hh") |>
+  summarise(records = n(), aged = sum(as.integer(!is.na(Age)), na.rm = TRUE)) |>
+  collect()
+```
+
+It says which records a join reaches, not which are good. The
+[records it leaves out](dictionary-ca.html) are real fish recorded by area.
+
+## Which version is this?
+
+```{r}
+p <- op_provenance("HL")
+unlist(p[c("source", "built_utc", "opus_version", "dict_sha256")])
+```
+
+`dict_sha256` identifies the exact dictionary the file was built with. A new
+download from ICES becomes a new release, and older releases stay as they
+were, so an analysis can name the one it used.
+
+## Without R
+
+The files are ordinary parquet and open in Python, DuckDB and most other
+tools. The dictionary is stored as JSON under the file's `datras:` keys:
+
+```{r}
+op_keys("HH")
+```
+
+For working in SQL from R, `op_catalog()` returns a database connection with
+the four tables, their column descriptions, and a table of code labels:
+
+```{r}
+con <- op_catalog()
+DBI::dbGetQuery(con, "
+  SELECT h.Tickler, e.label, COUNT(*) AS hauls
+  FROM HH h
+  LEFT JOIN enum_labels e
+    ON e.table_name = 'HH' AND e.column_name = 'Tickler' AND e.code = h.Tickler
+  GROUP BY ALL ORDER BY hauls DESC LIMIT 3")
+DBI::dbDisconnect(con, shutdown = TRUE)
+```

@@ -1,0 +1,133 @@
+---
+title: "Codes and vocabularies"
+subtitle: "Every coded field in DATRAS, what each code means, and which ICES vocabulary it comes from."
+---
+
+```{r, include = FALSE}
+library(opus)
+source("_dictionary.R")
+fields <- unique(all_codes$field)
+fields <- setdiff(fields, "RecordHeader")
+fields <- fields[order(tolower(fields))]
+tables_of <- function(f) unique(all_codes$table[all_codes$field == f])
+kept <- policy[policy$action == "keep", ]
+```
+
+`r length(fields)` DATRAS fields hold codes rather than measurements or text.
+This page lists the codes in use with their meanings. For what
+the fields themselves are, see [the data dictionary](dictionary.html).
+
+## `-9`: missing, or an answer? {#minus-nine}
+
+DATRAS uses `-9` for "no information". In the
+[published files](archive.html) opus has replaced it with a missing value,
+so that it cannot end up in a mean.
+
+In `r length(unique(kept$field))` fields `-9` is a code with a meaning of its
+own. There it is left as it is:
+
+```{r, echo = FALSE, results = "asis"}
+k <- unique(kept[, c("field", "label")])
+html(html_table(data.frame(
+  Field = code(k$field),
+  Tables = vapply(k$field, function(f) {
+    t <- kept$table[kept$field == f]
+    paste(sprintf('<a href="%s#%s">%s</a>', field_page(t), tolower(f), t), collapse = ", ")
+  }, ""),
+  `Meaning of -9` = esc(k$label), check.names = FALSE)))
+```
+
+How common `-9` is does not settle the question: it is the usual value of
+`Tickler`, and a real answer there. What settles it is the meaning ICES
+publishes for the code. A label such as "Not known" or "Not available" means
+missing. A label that opus does not recognise as "missing" is kept.
+
+```{r}
+library(opus)
+subset(op_sentinel_policy("HH"), action == "keep", c(field, action, label))
+```
+
+## The codes {#codes}
+
+Each list gives the codes in use, and the tables that use them, as of
+`r format(as.Date(dict$version$date), "%e %B %Y")`, when the dictionary was
+last checked against the archive. "Also on ICES's list" are codes that no
+record used then.
+
+A code in newer data that is not listed for its table is either an error or
+newly in use. `op_validate_data()`
+reports such codes in a data file.
+
+```{r, echo = FALSE, results = "asis"}
+for (f in fields) {
+  tabs <- tables_of(f)
+  x <- all_codes[all_codes$field == f, ]
+  codes <- unique(x[, c("code", "label")])
+  stopifnot(!anyDuplicated(codes$code))
+  codes <- codes[code_order(codes$code), ]
+  key <- unique(vapply(tabs, vocab_key, "", field = f))
+  stopifnot(length(key) == 1)
+
+  emit("### ", f, " {#", tolower(f), "}\n\n")
+  about <- squash(dict$tables[[tabs[1]]]$columns[[f]]$description %||% "")
+  html(c(
+    if (nzchar(about)) paste0("<p>", prose(about), "</p>"),
+    paste0('<p class="text-muted">Field entry: ',
+           paste(sprintf('<a href="%s#%s">%s</a>', field_page(tabs), tolower(f), tabs), collapse = ", "),
+           " &middot; ICES vocabulary: ", vocab_link(key), "</p>"),
+    html_table(data.frame(
+      Code = code(codes$code), Meaning = esc(codes$label),
+      `Used in` = vapply(codes$code, function(z) paste(x$table[x$code == z], collapse = ", "), "")
+      , check.names = FALSE))))
+
+  unused <- setdiff(unlist(lapply(tabs, ices_codes, field = f)), c(codes$code, "-9"))
+  if (length(unused)) {
+    unused <- unused[code_order(unused)]
+    html(paste0("<p>Also on ICES's list: ", paste(code(unused), collapse = ", "), ".</p>"))
+  }
+}
+```
+
+## Where the codes come from {#icesvocab}
+
+The meanings come from [icesVocab](https://vocab.ices.dk/), ICES's service
+for code lists. It serves many databases besides DATRAS, and neither service
+says which list belongs to which DATRAS field. opus has worked out the match
+for every coded field, and checked that the list covers the codes in the
+data. The "ICES vocabulary" link under each field shows the result.
+
+Anyone looking up a list directly should know three things:
+
+- **Lists follow the legacy field name.** The list for `HaulValidity` is
+  `TS_HaulVal`, after the legacy name `HaulVal`.
+- **The prefix matters.** `TS_` marks trawl survey lists. A search for the
+  current name finds `AC_HaulValidity`, which belongs to acoustic surveys and
+  has only some of the codes. Nothing warns about the mix-up.
+- **Some lists only point to another.** `TS_AgeSource` says "see SampleType",
+  and the codes are in `SampleType`.
+
+The matches are also in the package, as a file. `op_vocab_get_codes()` fetches
+a list as it stands at ICES today:
+
+```{r, eval = FALSE}
+read.csv(system.file("DATRAS-vocab-correction.csv", package = "opus"))
+op_vocab_get_codes("TS_HaulVal")
+```
+
+ICES has not confirmed these matches. The full table and the request to ICES
+are under [Issues 7 and 8](issues.html).
+
+## Open lists
+
+Some fields hold codes from lists too long, or too open, to print here:
+
+| Field | What the codes are | Where to look |
+|---|---|---|
+| `Survey` | Survey acronyms, such as `NS-IBTS` | `op_surveys()` |
+| `Country` | Country codes | [`ISO_3166`](https://vocab.ices.dk/services/api/Code/ISO_3166) |
+| `Platform` | Ship codes | [`SHIPC`](https://vocab.ices.dk/services/api/Code/SHIPC) |
+| `Valid_Aphia` | Species, as AphiaIDs | [WoRMS](https://www.marinespecies.org/) |
+| `PARAM` | Litter types, in LT | [`PARAM`](https://vocab.ices.dk/services/api/Code/PARAM) |
+
+`Survey` has a namesake in icesVocab that is not the same thing: ICES's
+`Survey` list holds internal numbers, not the acronyms used in DATRAS.

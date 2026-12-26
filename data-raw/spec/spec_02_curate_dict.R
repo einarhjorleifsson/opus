@@ -615,7 +615,7 @@ field_specs <- list(
   # as a genuine code for these four; it may simply be the raw archive's
   # standard sentinel, swept into the seed's observed-values list without
   # anyone distinguishing "real code" from "generic missing value" -- see
-  # vignettes/articles/technical-notes.md's own note on this sweep.
+  # DEVLOG.md's entry for 2026-08-16 on this sweep.
   list(table = "HL", field = "DevStage",
        todo = "Confirm whether -9 (99.80% of non-null rows) is a genuine DevelopmentStage code or just the generic missing-value sentinel -- no icesVocab key resolves for this field under either name, so nothing external confirms it either way."),
   list(table = "HL", field = "LenMeasType",
@@ -783,7 +783,7 @@ shared_field_specs <- list(
        details = "Retyped from enum to number(ordinal) 2026-08-29, for the same reason as Quarter above: the live WSDL declares this int, the archive stores it int, and an enum's underlying data must be string-like. The former values: map ('1' -> January) is a calendar convention, not DATRAS-specific knowledge, so dropping it loses nothing. icesVocab's TS_Month also resolves this field (a bare 'Month' key is separately registered too, redundant with TS_Month). Against the real archive: HH uses all 12 codes, LT 11 of 12; 0 real values fall outside the vocab in either table."),
   list(field = "HaulVal"),
   list(field = "DataType", values = get_vocab_enum_values("TS_DataType"),
-       details = "icesVocab's TS_DataType gives -9 its own specific meaning: 'Invalid hauls' -- not a generic missing-value placeholder like most of this field's sibling enums (part of a full sweep of every enum field with -9 as a declared code; see articles/technical-notes.qmd). Low prevalence in both tables that carry it (HH: 40/150,217 rows, 0.03%; LT: 21/79,451, 0.03%) -- DataType is sentinel policy 'keep', so these remain literal -9s."),
+       details = "icesVocab's TS_DataType gives -9 its own specific meaning: 'Invalid hauls' -- not a generic missing-value placeholder like most of this field's sibling enums (part of a full sweep of every enum field with -9 as a declared code; see vignettes/articles/vocabulary.qmd). Low prevalence in both tables that carry it (HH: 40/150,217 rows, 0.03%; LT: 21/79,451, 0.03%) -- DataType is sentinel policy 'keep', so these remain literal -9s."),
   list(field = "Rigging"),
   list(field = "SwellHeight"),
 

@@ -33,7 +33,9 @@ would otherwise risk reintroducing.}
 (default `TRUE`); `FALSE` passes the CLI's `--no-diagram`. The joins
 the diagram draws still show in the index -- each column keeps its
 join markers and each table its related-table chips -- so only the
-picture goes.}
+picture goes.
+`--no-diagram` is not in data-dict's own releases (0.0.3): with a
+binary that lacks it, `FALSE` fails and the default works.}
 
 \item{cli_bin}{Path to the data-dict CLI binary. Defaults to the first
 of \code{$OPUS_DATA_DICT}, \code{data-dict} on \code{$PATH}, or a local

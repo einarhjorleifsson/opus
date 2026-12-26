@@ -28,7 +28,7 @@ This approach:
 - Survives YAML round-trips (write_yaml → read_yaml)
 - Requires no non-standard YAML keys
 
-See `vignettes/articles/technical-notes.md` for design rationale.
+The published vocabularies article explains why the legacy name matters.
 }
 \examples{
 \dontrun{

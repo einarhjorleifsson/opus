@@ -1,0 +1,30 @@
+---
+title: "HH: haul information"
+subtitle: "One record per haul: where, when, with what gear, and under what conditions."
+---
+
+```{r, include = FALSE}
+library(opus)
+source("_dictionary.R")
+```
+
+Each HH record is one haul. The other three tables refer to it through eight
+fields: `Survey`, `Year`, `Quarter`, `Country`, `Platform`, `Gear`,
+`StationName` and `HaulNumber`.
+
+`DataType` belongs to the haul but decides how the numbers in HL are to be
+read, so HL can rarely be used without HH.
+
+[The data dictionary](dictionary.html) explains how to read an entry.
+
+## All fields
+
+```{r, echo = FALSE, results = "asis"}
+write_overview("HH")
+```
+
+## Field by field
+
+```{r, echo = FALSE, results = "asis"}
+write_fields("HH")
+```

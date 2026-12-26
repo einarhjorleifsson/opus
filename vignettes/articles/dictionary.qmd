@@ -1,0 +1,166 @@
+---
+title: "The data dictionary"
+subtitle: "What every field in the DATRAS exchange tables is called, what it means and what it may contain."
+---
+
+```{r, include = FALSE}
+library(opus)
+source("_dictionary.R")
+renamed <- unique(spec[spec$old_name != spec$new_name, c("old_name", "new_name")])
+```
+
+DATRAS data come as four exchange tables. opus documents all
+`r nrow(spec)` fields in them:
+
+```{r, echo = FALSE, results = "asis"}
+about <- c(HH = "Hauls: position, time, gear and conditions",
+           HL = "Length frequencies: numbers by species and length class",
+           CA = "Individual fish: age, length, weight, sex and maturity",
+           LT = "Litter found in the trawl")
+html(html_table(data.frame(
+  Table = sprintf('<a href="%s">%s</a>', field_page(TABLES), TABLES),
+  `What a record holds` = unname(about[TABLES]),
+  Fields = vapply(TABLES, function(t) as.character(length(dict$tables[[t]]$columns)), ""),
+  `With a code list` = vapply(TABLES, function(t)
+    as.character(length(unique(all_codes$field[all_codes$table == t]))), ""),
+  check.names = FALSE)))
+```
+
+The codes themselves, and what `-9` means, are in
+[Codes and vocabularies](vocabulary.html).
+
+These pages are made from the dictionary files in the package each time the
+site is built. The same dictionary is stored inside each
+[published data file](archive.html).
+
+## How to read an entry
+
+This is the entry for a haul's validity:
+
+```{r, echo = FALSE, results = "asis"}
+hv <- dict$tables$HH$columns$HaulValidity
+codes <- code_map(hv)
+html(html_table(data.frame(
+  Part = c("Name", "Legacy name", "Type", "Expected on every record", "Codes", "Description"),
+  `For this field` = c(code(hv$name), code(legacy_name("HH", "HaulValidity")), type_words(hv$type),
+                       "yes", paste(code(codes$code), collapse = ", "), esc(squash(hv$description))),
+  `What it tells you` = c(
+    "ICES's current name, used in the published files.",
+    "The name used in older files and in much existing code.",
+    "See the list below.",
+    "The field should be filled in. A few records can still lack it.",
+    "The values in use. Each is explained in the full entry.",
+    "ICES's own wording wherever ICES has one."),
+  check.names = FALSE)))
+```
+
+The full entry is
+[`HaulValidity` under HH](dictionary-hh.html#haulvalidity). Numeric fields
+have two more parts:
+
+- **Unit**, where there is one. `LengthClass` has none, because its unit
+  depends on `LengthCode`.
+- **Expected range**, set by looking at the archive. Values outside it exist.
+  They are kept in the published files and are worth checking before use.
+
+"Evidence and curation notes" holds the reasoning behind an entry, and what
+ICES's own sources say when they differ. Record counts in those notes were
+right when the note was written and move as the archive grows.
+
+### Types
+
+| Type | Meaning |
+|---|---|
+| code | One of a fixed list of values |
+| text | Free text, or an open list such as ship codes |
+| number | A measurement or a count |
+| number (ordered) | A number with an order but no arithmetic, such as `Quarter` |
+| number (identifier) | A number that names something, such as an AphiaID |
+| date | A calendar date |
+
+Some codes look like numbers, for example `Tickler`. They are stored as text.
+
+## Find a field by its legacy name
+
+ICES has given `r nrow(renamed)` fields a new name. The published files use
+the new names throughout. Fields that kept their name are not listed.
+
+```{r, echo = FALSE, results = "asis"}
+ren <- spec[spec$old_name != spec$new_name, ]
+pairs <- unique(ren[, c("old_name", "new_name")])
+pairs <- pairs[order(tolower(pairs$old_name), pairs$new_name), ]
+html(html_table(data.frame(
+  `Legacy name` = code(pairs$old_name),
+  `Current name` = code(pairs$new_name),
+  Tables = vapply(seq_len(nrow(pairs)), function(i) {
+    t <- ren$RecordHeader[ren$old_name == pairs$old_name[i] & ren$new_name == pairs$new_name[i]]
+    paste(sprintf('<a href="%s#%s">%s</a>', field_page(t), tolower(pairs$new_name[i]), t), collapse = ", ")
+  }, ""),
+  check.names = FALSE)))
+```
+
+Legacy `Sex` became two fields, because it held two different things:
+[`SpeciesSex`](dictionary-hl.html#speciessex) in HL is the sex of a group of
+fish in the catch, and [`IndividualSex`](dictionary-ca.html#individualsex) in
+CA is the sex of one fish.
+
+`op_rename()` changes a data frame from one set of names to the other.
+
+## How the tables join
+
+HL, CA and LT each point to a haul in HH through the same eight fields:
+
+```{r, echo = FALSE, results = "asis"}
+key <- names(Filter(function(x) flag(x, "primary_key"), dict$tables$HH$columns))
+stopifnot(length(key) == 8)
+emit(paste(sprintf("`%s`", key), collapse = ", "), ".\n\n")
+```
+
+All eight are needed, because a haul number alone is not unique. Two things to watch for:
+
+- **`StationName` is missing for some hauls.** A join in a database treats a
+  missing value as different from every other, so use `na_matches = "na"`.
+- **Some CA records have no `HaulNumber`** and match no haul
+  ([more](dictionary-ca.html)).
+
+[obus](https://einarhjorleifsson.github.io/obus/) adds a single haul
+identifier, `.id`, that takes care of the first.
+
+## The dictionary in R
+
+`op_field_spec()` returns the names and types from the package:
+
+```{r}
+library(opus)
+head(op_field_spec("HL"))
+```
+
+`op_dict()` and `op_enums()` return the full entries and the codes from a
+data file; see [Reading the published archive](archive.html).
+
+## The files
+
+The dictionary is a set of YAML files that any language can read:
+
+- [`DATRAS-imbus.yaml`](https://github.com/einarhjorleifsson/opus/blob/main/inst/DATRAS-imbus.yaml)
+  is the dictionary shown here, checked against the archive.
+- [`DATRAS-ices.yaml`](https://github.com/einarhjorleifsson/opus/blob/main/inst/DATRAS-ices.yaml)
+  is what ICES's own sources say, without corrections.
+- [`DATRAS-known-issues.yaml`](https://github.com/einarhjorleifsson/opus/blob/main/inst/DATRAS-known-issues.yaml)
+  lists where the two, or the data, disagree.
+
+The first two follow the [data-dict](https://data-dict.tidyverse.org/)
+format. Each release of the
+[published archive](https://github.com/einarhjorleifsson/mimisbrunnur/releases)
+also has a `datras-data-dict.html`: one page to download, with a profile of
+the values in every column.
+
+## Terms
+
+```{r, echo = FALSE, results = "asis"}
+terms <- c("Haul", "Length-stratified subsample", "Valid_Aphia", "DateofCalculation",
+           "Litter Assessment", "Survey", "WoRMS / AphiaID", "OSPAR")
+stopifnot(terms %in% names(dict$glossary))
+html(c("<dl>", sprintf("<dt>%s</dt><dd>%s</dd>", esc(terms),
+                       prose(squash(unlist(dict$glossary[terms])))), "</dl>"))
+```

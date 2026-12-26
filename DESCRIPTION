@@ -33,6 +33,7 @@ Depends:
 Imports:
     arrow,
     DBI,
+    dbplyr,
     dplyr,
     duckdb,
     jsonlite,

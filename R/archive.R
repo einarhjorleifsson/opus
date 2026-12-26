@@ -109,7 +109,7 @@ op_archive <- function(path = getOption("opus.archive", NULL)) {
 #' }
 op_con <- function(table, path = op_archive()) {
   f <- .op_path(table, path)
-  dplyr::tbl(.op_db(), dplyr::sql(sprintf("SELECT * FROM read_parquet('%s')", f)))
+  dplyr::tbl(.op_db(), dbplyr::sql(sprintf("SELECT * FROM read_parquet('%s')", f)))
 }
 
 #' List the metadata keys a file carries

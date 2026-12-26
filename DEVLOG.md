@@ -3783,3 +3783,11 @@ All of opus's wrappers were run against it on the `raw-v2026.12` files:
 the failures recorded on 2026-12-14. `op_render_spec(diagram = FALSE)` depends on
 a `--no-diagram` flag that exists only as uncommitted edits in the local
 data-dict checkout; its documentation now says so.
+
+## 2026-12-26 (continued) -- the first site build failed: dbplyr was not declared
+
+The pkgdown Action failed on b6429b9. `op_con()` opens a DuckDB table through
+dplyr, which needs dbplyr, and `DESCRIPTION` did not list it. It is installed on
+the development machine, so nothing failed there; with dbplyr hidden, the archive
+article stops in `check_dbplyr()`. dbplyr is now in `Imports`, so `op_con()` also
+works for a user who installs opus alone.
